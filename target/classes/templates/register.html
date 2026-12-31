@@ -1,0 +1,235 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | SmartDoc</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #fff7ed, #fed7aa);
+        }
+
+        .register-card {
+            width: 100%;
+            max-width: 440px;
+            padding: 36px;
+            background: #fff;
+            border-top: 7px solid #f97316;
+            border-radius: 18px;
+            box-shadow: 0 15px 40px rgba(154, 52, 18, 0.15);
+        }
+
+        .logo {
+            text-align: center;
+            font-size: 46px;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            margin: 0;
+            text-align: center;
+            color: #c2410c;
+            font-size: 27px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #78716c;
+            font-size: 14px;
+            line-height: 1.6;
+            margin: 12px 0 24px;
+        }
+
+        label {
+            display: block;
+            margin: 16px 0 7px;
+            color: #44403c;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #fed7aa;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        input:focus {
+            border-color: #f97316;
+            box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.13);
+        }
+
+        .password-container { position: relative; }
+        .password-container input { padding-right: 48px; }
+
+        .eye-button {
+            position: absolute;
+            right: 5px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 40px;
+            padding: 8px;
+            border: none;
+            background: transparent;
+            color: #c2410c;
+            font-size: 19px;
+            cursor: pointer;
+        }
+
+        .register-button {
+            width: 100%;
+            margin-top: 24px;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            color: white;
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+
+        .register-button:hover {
+            background: linear-gradient(135deg, #ea580c, #c2410c);
+        }
+
+        .message {
+            margin-top: 16px;
+            padding: 12px;
+            border-radius: 7px;
+            font-size: 14px;
+            overflow-wrap: anywhere;
+        }
+
+        .error {
+            background: #fef2f2;
+            color: #b91c1c;
+        }
+
+        .login-link {
+            margin-top: 22px;
+            text-align: center;
+            color: #78716c;
+            font-size: 14px;
+        }
+
+        .login-link a {
+            color: #c2410c;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .footer {
+            margin-top: 24px;
+            text-align: center;
+            color: #a8a29e;
+            font-size: 12px;
+        }
+
+        @media (max-width: 480px) {
+            .register-card { padding: 26px; }
+        }
+    </style>
+</head>
+
+<body>
+<div class="register-card">
+
+    <div class="logo">📄</div>
+    <h1>Create Account</h1>
+
+    <p class="subtitle">
+        SmartDoc – Document Expiry Management System<br>
+        Register to manage your important documents.
+    </p>
+
+    <form th:action="@{/register}" method="post">
+
+        <label for="fullName">Full Name</label>
+        <input type="text" id="fullName" name="fullName"
+               placeholder="Enter your full name"
+               maxlength="150" autocomplete="name" required
+               th:value="${fullName}">
+
+        <label for="username">Username</label>
+        <input type="text" id="username" name="username"
+               placeholder="Choose a username"
+               minlength="3" maxlength="100"
+               autocomplete="username" required
+               th:value="${username}">
+
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email"
+               placeholder="Enter your email address"
+               maxlength="150" autocomplete="email" required
+               th:value="${email}">
+
+        <label for="phoneNumber">
+            Phone Number <span style="font-weight: normal;">(Optional)</span>
+        </label>
+        <input type="tel" id="phoneNumber" name="phoneNumber"
+               placeholder="Enter your phone number"
+               maxlength="20" autocomplete="tel"
+               th:value="${phoneNumber}">
+
+        <label for="password">Password</label>
+        <div class="password-container">
+            <input type="password" id="password" name="password"
+                   placeholder="Minimum 8 characters"
+                   minlength="8" autocomplete="new-password" required>
+
+            <button type="button" id="togglePassword"
+                    class="eye-button"
+                    aria-label="Show password"
+                    aria-pressed="false">👁</button>
+        </div>
+
+        <div th:if="${error}" class="message error"
+             th:text="${error}" role="alert"></div>
+
+        <button type="submit" class="register-button">
+            Create Account
+        </button>
+    </form>
+
+    <div class="login-link">
+        Already have an account?
+        <a th:href="@{/login}">Login here</a>
+    </div>
+
+    <div class="footer">
+        © 2026 Document Expiry Management System
+    </div>
+</div>
+
+<script>
+    const passwordInput = document.getElementById("password");
+    const togglePassword = document.getElementById("togglePassword");
+
+    togglePassword.addEventListener("click", function () {
+        const show = passwordInput.type === "password";
+
+        passwordInput.type = show ? "text" : "password";
+        togglePassword.textContent = show ? "🙈" : "👁";
+        togglePassword.setAttribute(
+            "aria-label", show ? "Hide password" : "Show password"
+        );
+        togglePassword.setAttribute("aria-pressed", String(show));
+    });
+</script>
+</body>
+</html>

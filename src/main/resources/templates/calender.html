@@ -1,0 +1,781 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expiry Calendar | Document Manager</title>
+
+    <style>
+        :root {
+            --orange: #f97316;
+            --orange-dark: #ea580c;
+            --orange-light: #fff1e6;
+            --background: #fffaf6;
+            --text: #292524;
+            --muted: #78716c;
+            --border: #f0e4da;
+            --green: #15803d;
+            --red: #dc2626;
+            --yellow: #b45309;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .topbar {
+            background: linear-gradient(120deg, #f97316, #fb923c);
+            color: white;
+            padding: 22px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .topbar h1 {
+            font-size: 25px;
+            margin: 0 0 7px;
+        }
+
+        .topbar p {
+            margin: 0;
+            font-size: 14px;
+            opacity: 0.95;
+        }
+
+        .back-button {
+            text-decoration: none;
+            color: var(--orange-dark);
+            background: white;
+            padding: 11px 17px;
+            border-radius: 9px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1250px;
+            margin: 28px auto;
+            padding: 0 20px 35px;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+            margin-bottom: 22px;
+        }
+
+        .summary-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 13px;
+            padding: 19px;
+            box-shadow: 0 4px 14px rgba(124, 45, 18, 0.04);
+        }
+
+        .summary-card span {
+            display: block;
+            color: var(--muted);
+            font-size: 13px;
+            margin-bottom: 9px;
+        }
+
+        .summary-card strong {
+            font-size: 28px;
+        }
+
+        .calendar-panel,
+        .details-panel {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 22px;
+            margin-bottom: 22px;
+            box-shadow: 0 4px 15px rgba(124, 45, 18, 0.04);
+        }
+
+        .calendar-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .calendar-toolbar h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        button {
+            cursor: pointer;
+            font: inherit;
+        }
+
+        .nav-button,
+        .today-button {
+            background: var(--orange-light);
+            color: var(--orange-dark);
+            border: 1px solid #fed7aa;
+            border-radius: 8px;
+            padding: 9px 13px;
+            font-weight: bold;
+        }
+
+        .today-button {
+            background: var(--orange);
+            border-color: var(--orange);
+            color: white;
+        }
+
+        .legend {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 17px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .dot-expired { background: var(--red); }
+        .dot-soon { background: #f59e0b; }
+        .dot-active { background: var(--green); }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            border-top: 1px solid var(--border);
+            border-left: 1px solid var(--border);
+        }
+
+        .weekday {
+            background: var(--orange-light);
+            color: #9a3412;
+            text-align: center;
+            padding: 12px 3px;
+            font-size: 12px;
+            font-weight: bold;
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .day-cell {
+            min-height: 115px;
+            padding: 7px;
+            border-right: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            background: white;
+            min-width: 0;
+            cursor: pointer;
+            transition: background 0.15s;
+        }
+
+        .day-cell:hover {
+            background: #fff7ed;
+        }
+
+        .day-cell.outside-month {
+            background: #fafaf9;
+            color: #a8a29e;
+        }
+
+        .day-cell.selected {
+            outline: 2px solid var(--orange);
+            outline-offset: -2px;
+            background: #fff7ed;
+        }
+
+        .day-number {
+            display: inline-flex;
+            width: 27px;
+            height: 27px;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            font-size: 13px;
+            margin-bottom: 5px;
+        }
+
+        .day-cell.is-today .day-number {
+            background: var(--orange);
+            color: white;
+            font-weight: bold;
+        }
+
+        .event-chip {
+            display: block;
+            padding: 4px 5px;
+            border-radius: 5px;
+            margin-top: 4px;
+            font-size: 10px;
+            line-height: 1.35;
+            overflow-wrap: anywhere;
+            border-left: 3px solid;
+        }
+
+        .event-chip.expired {
+            background: #fef2f2;
+            border-color: var(--red);
+            color: #991b1b;
+        }
+
+        .event-chip.soon {
+            background: #fffbeb;
+            border-color: #f59e0b;
+            color: #92400e;
+        }
+
+        .event-chip.active {
+            background: #f0fdf4;
+            border-color: var(--green);
+            color: #166534;
+        }
+
+        .more-events {
+            color: var(--orange-dark);
+            font-size: 10px;
+            margin-top: 4px;
+            font-weight: bold;
+        }
+
+        .details-panel h2 {
+            margin: 0 0 5px;
+            font-size: 19px;
+        }
+
+        .details-subtitle {
+            color: var(--muted);
+            font-size: 13px;
+            margin: 0 0 17px;
+        }
+
+        .document-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .document-item {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 13px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .document-item h3 {
+            font-size: 15px;
+            margin: 0 0 5px;
+        }
+
+        .document-item p {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .status.expired {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status.soon {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status.active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .empty-message {
+            padding: 24px 10px;
+            text-align: center;
+            color: var(--muted);
+            background: #fafaf9;
+            border-radius: 9px;
+            font-size: 14px;
+        }
+
+        .footer-note {
+            font-size: 12px;
+            color: var(--muted);
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 700px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .calendar-panel,
+            .details-panel {
+                padding: 12px;
+            }
+
+            .day-cell {
+                min-height: 75px;
+                padding: 3px;
+            }
+
+            .day-number {
+                width: 22px;
+                height: 22px;
+                font-size: 11px;
+            }
+
+            .event-chip {
+                font-size: 9px;
+                padding: 3px;
+            }
+
+            .weekday {
+                font-size: 10px;
+            }
+
+            .calendar-toolbar h2 {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header class="topbar">
+    <div>
+        <h1>📅 Expiry Calendar</h1>
+        <p>View and manage your document expiry dates in one place.</p>
+    </div>
+
+    <a class="back-button" th:href="@{/}">← Back to Dashboard</a>
+</header>
+
+<main class="container">
+
+    <section class="summary-grid">
+        <div class="summary-card">
+            <span>Total Documents with Expiry Dates</span>
+            <strong id="totalCount">0</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>Expired Documents</span>
+            <strong id="expiredCount" style="color:#dc2626;">0</strong>
+        </div>
+
+        <div class="summary-card">
+            <span>Expiring Within 30 Days</span>
+            <strong id="soonCount" style="color:#ea580c;">0</strong>
+        </div>
+    </section>
+
+    <section class="calendar-panel">
+        <div class="calendar-toolbar">
+            <h2 id="monthTitle">Expiry Calendar</h2>
+
+            <div class="toolbar-actions">
+                <button type="button" class="nav-button" id="previousMonth">
+                    ← Previous
+                </button>
+                <button type="button" class="today-button" id="goToday">
+                    Today
+                </button>
+                <button type="button" class="nav-button" id="nextMonth">
+                    Next →
+                </button>
+            </div>
+        </div>
+
+        <div class="legend">
+            <span class="legend-item">
+                <span class="dot dot-expired"></span> Expired
+            </span>
+            <span class="legend-item">
+                <span class="dot dot-soon"></span> Expiring within 30 days
+            </span>
+            <span class="legend-item">
+                <span class="dot dot-active"></span> More than 30 days left
+            </span>
+        </div>
+
+        <div class="calendar-grid" id="calendarGrid">
+            <!-- Calendar is generated by JavaScript. -->
+        </div>
+    </section>
+
+    <section class="details-panel">
+        <h2 id="selectedDateTitle">Expiry Details</h2>
+        <p class="details-subtitle" id="selectedDateSubtitle">
+            Select a date to view documents expiring on that day.
+        </p>
+
+        <div id="selectedDocuments" class="document-list">
+            <div class="empty-message">Select a date on the calendar.</div>
+        </div>
+    </section>
+
+    <p class="footer-note">
+        Calendar dates are based on the expiry dates saved in your document records.
+    </p>
+
+</main>
+
+<!-- Thymeleaf places saved document details here for the calendar script. -->
+<div id="documentData" hidden>
+    <div th:each="doc : ${documents}"
+         th:if="${doc.expiryDate != null}"
+         class="calendar-document"
+         th:attr="data-id=${doc.id},
+                  data-name=${doc.documentName},
+                  data-type=${doc.documentType},
+                  data-date=${doc.expiryDate},
+                  data-status=${doc.status}">
+    </div>
+</div>
+
+<script>
+(function () {
+    "use strict";
+
+    const grid = document.getElementById("calendarGrid");
+    const monthTitle = document.getElementById("monthTitle");
+    const selectedDateTitle = document.getElementById("selectedDateTitle");
+    const selectedDateSubtitle = document.getElementById("selectedDateSubtitle");
+    const selectedDocuments = document.getElementById("selectedDocuments");
+
+    const weekdayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+    function localDateKey(date) {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+        return year + "-" + month + "-" + day;
+    }
+
+    function parseDate(dateString) {
+        const parts = (dateString || "").split("-").map(Number);
+
+        if (parts.length !== 3 || parts.some(Number.isNaN)) {
+            return null;
+        }
+
+        const date = new Date(parts[0], parts[1] - 1, parts[2]);
+
+        if (date.getFullYear() !== parts[0] ||
+            date.getMonth() !== parts[1] - 1 ||
+            date.getDate() !== parts[2]) {
+            return null;
+        }
+
+        return date;
+    }
+
+    function dateLabel(date) {
+        return date.toLocaleDateString(undefined, {
+            day: "numeric",
+            month: "long",
+            year: "numeric"
+        });
+    }
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const todayKey = localDateKey(today);
+
+    const documents = Array.from(
+        document.querySelectorAll(".calendar-document")
+    ).map(function (element) {
+        const dateString = element.dataset.date || "";
+        const expiryDate = parseDate(dateString);
+
+        if (!expiryDate) {
+            return null;
+        }
+
+        const daysRemaining = Math.round(
+            (expiryDate.getTime() - today.getTime()) / 86400000
+        );
+
+        let statusClass;
+        let statusText;
+
+        if (daysRemaining < 0) {
+            statusClass = "expired";
+            statusText = "Expired";
+        } else if (daysRemaining <= 30) {
+            statusClass = "soon";
+            statusText = daysRemaining === 0
+                ? "Expires today"
+                : "Expires in " + daysRemaining + " day(s)";
+        } else {
+            statusClass = "active";
+            statusText = "More than 30 days left";
+        }
+
+        return {
+            id: element.dataset.id || "",
+            name: element.dataset.name || "Untitled document",
+            type: element.dataset.type || "Unspecified",
+            date: dateString,
+            statusClass: statusClass,
+            statusText: statusText,
+            daysRemaining: daysRemaining
+        };
+    }).filter(Boolean);
+
+    const documentsByDate = {};
+
+    documents.forEach(function (doc) {
+        if (!documentsByDate[doc.date]) {
+            documentsByDate[doc.date] = [];
+        }
+
+        documentsByDate[doc.date].push(doc);
+    });
+
+    documents.forEach(function (doc) {
+        if (documentsByDate[doc.date]) {
+            documentsByDate[doc.date].sort(function (a, b) {
+                return a.name.localeCompare(b.name);
+            });
+        }
+    });
+
+    document.getElementById("totalCount").textContent = documents.length;
+
+    document.getElementById("expiredCount").textContent =
+        documents.filter(function (doc) {
+            return doc.statusClass === "expired";
+        }).length;
+
+    document.getElementById("soonCount").textContent =
+        documents.filter(function (doc) {
+            return doc.statusClass === "soon";
+        }).length;
+
+    let displayedMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+    let selectedDateKey = todayKey;
+
+    function showSelectedDate(dateKey) {
+        selectedDateKey = dateKey;
+
+        const date = parseDate(dateKey);
+        if (!date) {
+            return;
+        }
+
+        selectedDateTitle.textContent = "Expiry Details — " + dateLabel(date);
+
+        const items = documentsByDate[dateKey] || [];
+
+        selectedDateSubtitle.textContent = items.length
+            + (items.length === 1
+                ? " document expires on this date."
+                : " documents expire on this date.");
+
+        selectedDocuments.replaceChildren();
+
+        if (items.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "empty-message";
+            empty.textContent = "No documents expire on this date.";
+            selectedDocuments.appendChild(empty);
+        } else {
+            items.forEach(function (doc) {
+                const item = document.createElement("article");
+                item.className = "document-item";
+
+                const info = document.createElement("div");
+
+                const name = document.createElement("h3");
+                name.textContent = doc.name;
+
+                const meta = document.createElement("p");
+                meta.textContent = "Type: " + doc.type + " · ID: " + doc.id;
+
+                info.appendChild(name);
+                info.appendChild(meta);
+
+                const status = document.createElement("span");
+                status.className = "status " + doc.statusClass;
+                status.textContent = doc.statusText;
+
+                item.appendChild(info);
+                item.appendChild(status);
+
+                selectedDocuments.appendChild(item);
+            });
+        }
+
+        renderCalendar();
+    }
+
+    function renderCalendar() {
+        grid.replaceChildren();
+
+        monthTitle.textContent = displayedMonth.toLocaleDateString(undefined, {
+            month: "long",
+            year: "numeric"
+        });
+
+        weekdayNames.forEach(function (weekday) {
+            const heading = document.createElement("div");
+            heading.className = "weekday";
+            heading.textContent = weekday;
+            grid.appendChild(heading);
+        });
+
+        const firstDay = new Date(
+            displayedMonth.getFullYear(),
+            displayedMonth.getMonth(),
+            1
+        );
+
+        const gridStart = new Date(
+            firstDay.getFullYear(),
+            firstDay.getMonth(),
+            1 - firstDay.getDay()
+        );
+
+        for (let i = 0; i < 42; i++) {
+            const date = new Date(
+                gridStart.getFullYear(),
+                gridStart.getMonth(),
+                gridStart.getDate() + i
+            );
+
+            const dateKey = localDateKey(date);
+            const isCurrentMonth =
+                date.getMonth() === displayedMonth.getMonth();
+
+            const cell = document.createElement("div");
+            cell.className = "day-cell";
+
+            if (!isCurrentMonth) {
+                cell.classList.add("outside-month");
+            }
+
+            if (dateKey === todayKey) {
+                cell.classList.add("is-today");
+            }
+
+            if (dateKey === selectedDateKey) {
+                cell.classList.add("selected");
+            }
+
+            const number = document.createElement("div");
+            number.className = "day-number";
+            number.textContent = date.getDate();
+            cell.appendChild(number);
+
+            const events = documentsByDate[dateKey] || [];
+
+            events.slice(0, 3).forEach(function (doc) {
+                const chip = document.createElement("div");
+                chip.className = "event-chip " + doc.statusClass;
+                chip.textContent = doc.name;
+                chip.title = doc.name + " — " + doc.statusText;
+                cell.appendChild(chip);
+            });
+
+            if (events.length > 3) {
+                const more = document.createElement("div");
+                more.className = "more-events";
+                more.textContent = "+" + (events.length - 3) + " more";
+                cell.appendChild(more);
+            }
+
+            cell.setAttribute("role", "button");
+            cell.setAttribute("tabindex", "0");
+            cell.setAttribute("aria-label",
+                dateLabel(date) + ", " + events.length + " expiring document(s)");
+
+            cell.addEventListener("click", function () {
+                showSelectedDate(dateKey);
+            });
+
+            cell.addEventListener("keydown", function (event) {
+                if (event.key === "Enter" || event.key === " ") {
+                    event.preventDefault();
+                    showSelectedDate(dateKey);
+                }
+            });
+
+            grid.appendChild(cell);
+        }
+    }
+
+    document.getElementById("previousMonth").addEventListener("click", function () {
+        displayedMonth = new Date(
+            displayedMonth.getFullYear(),
+            displayedMonth.getMonth() - 1,
+            1
+        );
+        renderCalendar();
+    });
+
+    document.getElementById("nextMonth").addEventListener("click", function () {
+        displayedMonth = new Date(
+            displayedMonth.getFullYear(),
+            displayedMonth.getMonth() + 1,
+            1
+        );
+        renderCalendar();
+    });
+
+    document.getElementById("goToday").addEventListener("click", function () {
+        displayedMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+        showSelectedDate(todayKey);
+    });
+
+    renderCalendar();
+    showSelectedDate(todayKey);
+})();
+</script>
+
+</body>
+</html>

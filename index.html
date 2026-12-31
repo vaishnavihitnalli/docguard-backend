@@ -1,0 +1,819 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document Expiry Management System</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #fff7ed;
+            color: #292524;
+        }
+
+        header {
+            background: #f97316;
+            color: white;
+            padding: 22px 7%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        header h1 { font-size: 24px; }
+
+        header a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .welcome { margin-bottom: 25px; }
+        .welcome h2 { font-size: 28px; margin-bottom: 8px; }
+        .welcome p { color: #78716c; line-height: 1.5; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 18px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 22px;
+            border-radius: 12px;
+            border-left: 5px solid #f97316;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        .stat-card h3 {
+            color: #78716c;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card p { font-size: 28px; font-weight: bold; }
+
+        .panel {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px #0000000d;
+        }
+
+        .panel h2 { font-size: 21px; margin-bottom: 20px; }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+            gap: 18px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        label { font-size: 14px; font-weight: bold; }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d6d3d1;
+            border-radius: 7px;
+            font-size: 14px;
+            background: white;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #f97316;
+        }
+
+        .help-text {
+            color: #78716c;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 12px 18px;
+            border: none;
+            border-radius: 7px;
+            background: #f97316;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover { background: #ea580c; }
+        button:disabled { opacity: .6; cursor: not-allowed; }
+
+        .secondary-btn { background: #44403c; }
+        .secondary-btn:hover { background: #292524; }
+
+        .delete-btn {
+            background: #dc2626;
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .delete-btn:hover { background: #b91c1c; }
+
+        .message {
+            margin: 15px 0;
+            padding: 12px;
+            border-radius: 7px;
+            overflow-wrap: anywhere;
+        }
+
+        .success { background: #dcfce7; color: #166534; }
+        .error { background: #fee2e2; color: #991b1b; }
+
+        #cameraPanel, #previewArea {
+            display: none;
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff7ed;
+            border: 1px solid #fed7aa;
+            border-radius: 9px;
+        }
+
+        #cameraVideo {
+            display: block;
+            width: 100%;
+            max-width: 500px;
+            max-height: 400px;
+            background: #292524;
+            border-radius: 8px;
+        }
+
+        #imagePreview {
+            display: none;
+            max-width: 100%;
+            max-height: 280px;
+            margin-top: 12px;
+            border-radius: 8px;
+            border: 1px solid #e7e5e4;
+        }
+
+        #pdfPreview {
+            display: none;
+            margin-top: 12px;
+            color: #9a3412;
+            font-weight: bold;
+        }
+
+        #cameraMessage {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #57534e;
+        }
+
+        #ocrResult {
+            display: none;
+            margin-top: 20px;
+            padding: 18px;
+            border-radius: 9px;
+            border: 1px solid #fed7aa;
+            background: #fff7ed;
+        }
+
+        #ocrText {
+            margin-top: 12px;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        #detectedDatesPanel {
+            display: none;
+            margin-top: 16px;
+            padding: 15px;
+            background: white;
+            border: 1px solid #fed7aa;
+            border-radius: 8px;
+        }
+
+        #detectedDatesPanel label { display: block; margin: 12px 0 8px; }
+        #applyDetectedDateButton { margin-top: 12px; }
+
+        .table-wrapper { overflow-x: auto; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 14px 12px;
+            border-bottom: 1px solid #e7e5e4;
+        }
+
+        th {
+            background: #fff7ed;
+            color: #57534e;
+            font-size: 13px;
+        }
+
+        td { font-size: 14px; }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .expired { background: #fee2e2; color: #b91c1c; }
+        .soon { background: #fef3c7; color: #92400e; }
+        .active { background: #dcfce7; color: #166534; }
+
+        .empty {
+            text-align: center;
+            padding: 25px;
+            color: #78716c;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #78716c;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            header h1 { font-size: 19px; }
+            .welcome h2 { font-size: 23px; }
+            .panel { padding: 18px; }
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    <h1>Document Expiry System</h1>
+    <a th:href="@{/login}">Login</a>
+</header>
+
+<main class="container">
+    <section class="welcome">
+        <h2>Document Dashboard</h2>
+        <p>Upload, capture, scan and manage your documents in one place.</p>
+    </section>
+
+    <div th:if="${successMessage}"
+         class="message success"
+         th:text="${successMessage}"></div>
+
+    <div th:if="${errorMessage}"
+         class="message error"
+         th:text="${errorMessage}"></div>
+
+    <section class="stats">
+        <div class="stat-card">
+            <h3>Total Documents</h3>
+            <p th:text="${#lists.size(documents)}">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Expired Documents</h3>
+            <p th:text="${#lists.size(documents.?[status == 'Expired'])}">0</p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Expiring Within 30 Days</h3>
+            <p th:text="${#lists.size(documents.?[status == 'Expiring Soon'])}">0</p>
+        </div>
+    </section>
+
+    <section class="panel">
+        <h2>Add New Document</h2>
+
+        <form th:action="@{/documents/upload}"
+              method="post"
+              enctype="multipart/form-data"
+              id="documentForm">
+
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="documentName">Document Name</label>
+                    <input type="text"
+                           id="documentName"
+                           name="documentName"
+                           placeholder="e.g. Passport"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="documentType">Document Type</label>
+                    <input type="text"
+                           id="documentType"
+                           name="documentType"
+                           placeholder="e.g. License, Certificate"
+                           required>
+                </div>
+
+                <div class="form-group">
+                    <label for="expiryDate">Expiry Date</label>
+                    <input type="date"
+                           id="expiryDate"
+                           name="expiryDate"
+                           required>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top:20px;">
+                <label for="documentFile">Choose Image or PDF</label>
+                <input type="file"
+                       id="documentFile"
+                       name="file"
+                       accept=".jpg,.jpeg,.png,.pdf,image/jpeg,image/png,application/pdf"
+                       required>
+
+                <p class="help-text">
+                    JPG, JPEG, PNG and PDF. Maximum size: 10 MB.
+                    OCR supports JPG and PNG images.
+                </p>
+            </div>
+
+            <div class="button-row">
+                <button type="button"
+                        id="startCameraButton"
+                        class="secondary-btn">Start Camera</button>
+
+                <button type="button" id="extractTextButton">Extract Text</button>
+
+                <button type="submit">Upload Document</button>
+            </div>
+
+            <div id="cameraPanel">
+                <video id="cameraVideo" autoplay playsinline></video>
+
+                <div class="button-row">
+                    <button type="button" id="captureButton">Capture Photo</button>
+                    <button type="button"
+                            id="closeCameraButton"
+                            class="secondary-btn">Close Camera</button>
+                </div>
+
+                <p id="cameraMessage">Allow camera access when prompted.</p>
+            </div>
+
+            <canvas id="cameraCanvas" hidden></canvas>
+
+            <div id="previewArea">
+                <strong id="selectedFileName"></strong>
+                <img id="imagePreview" alt="Document preview">
+                <p id="pdfPreview">PDF selected. OCR is not enabled for PDF files.</p>
+
+                <button type="button"
+                        id="clearFileButton"
+                        class="secondary-btn"
+                        style="margin-top:12px;">Remove Selected File</button>
+            </div>
+
+            <div id="ocrResult" aria-live="polite">
+                <h3>OCR Extracted Text</h3>
+                <p id="ocrText"></p>
+
+                <div id="detectedDatesPanel">
+                    <h3>Detected Dates</h3>
+                    <p class="help-text">
+                        Select the correct expiry date from the dates found in your document.
+                    </p>
+
+                    <label for="detectedDateSelect">Choose a date</label>
+                    <select id="detectedDateSelect">
+                        <option value="">No dates detected</option>
+                    </select>
+
+                    <button type="button" id="applyDetectedDateButton">
+                        Use Selected Expiry Date
+                    </button>
+                </div>
+            </div>
+        </form>
+    </section>
+
+    <section class="panel">
+        <h2>My Documents</h2>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Document Name</th>
+                    <th>Type</th>
+                    <th>Expiry Date</th>
+                    <th>Status</th>
+                    <th>File Name</th>
+                    <th>Action</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="doc : ${documents}">
+                    <td th:text="${doc.id}">1</td>
+                    <td th:text="${doc.documentName}">Passport</td>
+                    <td th:text="${doc.documentType}">Identity</td>
+                    <td th:text="${doc.expiryDate != null ? doc.expiryDate : 'Not set'}">
+                        2027-01-01
+                    </td>
+
+                    <!-- Use the status calculated by Document.java -->
+                    <td>
+                        <span class="status"
+                              th:classappend="${doc.status == 'Expired' ? ' expired' : (doc.status == 'Expiring Soon' ? ' soon' : ' active')}"
+                              th:text="${doc.status != null ? doc.status : 'Unknown'}">
+                            Active
+                        </span>
+                    </td>
+
+                    <td>
+                        <span th:if="${doc.fileName == null}">No file</span>
+                        <span th:if="${doc.fileName != null}"
+                              th:text="${doc.fileName}">document.pdf</span>
+                    </td>
+
+                    <td>
+                        <form th:action="@{/documents/delete}"
+                              method="post"
+                              onsubmit="return confirm('Delete this document?');">
+
+                            <input type="hidden" name="id" th:value="${doc.id}">
+                            <button type="submit" class="delete-btn">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(documents)}">
+                    <td colspan="7" class="empty">
+                        No documents found. Add your first document above.
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<footer>Document Expiry Prediction and Alert System</footer>
+
+<script>
+    const documentForm = document.getElementById("documentForm");
+    const documentFile = document.getElementById("documentFile");
+    const cameraPanel = document.getElementById("cameraPanel");
+    const cameraVideo = document.getElementById("cameraVideo");
+    const cameraCanvas = document.getElementById("cameraCanvas");
+    const cameraMessage = document.getElementById("cameraMessage");
+    const previewArea = document.getElementById("previewArea");
+    const selectedFileName = document.getElementById("selectedFileName");
+    const imagePreview = document.getElementById("imagePreview");
+    const pdfPreview = document.getElementById("pdfPreview");
+    const extractTextButton = document.getElementById("extractTextButton");
+    const ocrResult = document.getElementById("ocrResult");
+    const ocrText = document.getElementById("ocrText");
+    const detectedDatesPanel = document.getElementById("detectedDatesPanel");
+    const detectedDateSelect = document.getElementById("detectedDateSelect");
+    const applyDetectedDateButton = document.getElementById("applyDetectedDateButton");
+    const expiryDateInput = document.getElementById("expiryDate");
+
+    let cameraStream = null;
+    let previewUrl = null;
+
+    document.getElementById("startCameraButton")
+        .addEventListener("click", startCamera);
+
+    document.getElementById("captureButton")
+        .addEventListener("click", capturePhoto);
+
+    document.getElementById("closeCameraButton")
+        .addEventListener("click", stopCamera);
+
+    document.getElementById("clearFileButton")
+        .addEventListener("click", clearSelectedFile);
+
+    async function startCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            cameraPanel.style.display = "block";
+            cameraMessage.textContent =
+                "Camera unavailable. Use localhost or HTTPS in a supported browser.";
+            return;
+        }
+
+        stopCamera();
+        cameraPanel.style.display = "block";
+        cameraMessage.textContent = "Requesting camera permission...";
+
+        try {
+            cameraStream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: { ideal: "environment" } },
+                audio: false
+            });
+
+            cameraVideo.srcObject = cameraStream;
+            await cameraVideo.play();
+
+            cameraMessage.textContent =
+                "Camera ready. Position your document and click Capture Photo.";
+        } catch (error) {
+            cameraMessage.textContent =
+                "Camera error: " + error.message +
+                ". Check browser permission and close other apps using the camera.";
+        }
+    }
+
+    function stopCamera() {
+        if (cameraStream) {
+            cameraStream.getTracks().forEach(function (track) {
+                track.stop();
+            });
+            cameraStream = null;
+        }
+
+        cameraVideo.srcObject = null;
+        cameraPanel.style.display = "none";
+    }
+
+    function capturePhoto() {
+        if (!cameraStream || cameraVideo.videoWidth === 0) {
+            cameraMessage.textContent =
+                "Wait for the camera preview, then try again.";
+            return;
+        }
+
+        cameraCanvas.width = cameraVideo.videoWidth;
+        cameraCanvas.height = cameraVideo.videoHeight;
+
+        const context = cameraCanvas.getContext("2d");
+        context.drawImage(
+            cameraVideo,
+            0,
+            0,
+            cameraCanvas.width,
+            cameraCanvas.height
+        );
+
+        cameraCanvas.toBlob(function (blob) {
+            if (!blob) {
+                cameraMessage.textContent = "Could not capture the photo.";
+                return;
+            }
+
+            const photo = new File(
+                [blob],
+                "captured-document.jpg",
+                { type: "image/jpeg" }
+            );
+
+            const transfer = new DataTransfer();
+            transfer.items.add(photo);
+            documentFile.files = transfer.files;
+
+            displaySelectedFile(photo);
+            stopCamera();
+        }, "image/jpeg", 0.92);
+    }
+
+    function displaySelectedFile(file) {
+        releasePreviewUrl();
+
+        previewArea.style.display = "block";
+        selectedFileName.textContent = "Selected: " + file.name;
+        imagePreview.style.display = "none";
+        pdfPreview.style.display = "none";
+
+        ocrResult.style.display = "none";
+        ocrText.textContent = "";
+        detectedDatesPanel.style.display = "none";
+
+        if (file.type.startsWith("image/")) {
+            previewUrl = URL.createObjectURL(file);
+            imagePreview.src = previewUrl;
+            imagePreview.style.display = "block";
+        } else {
+            pdfPreview.style.display = "block";
+        }
+    }
+
+    function releasePreviewUrl() {
+        if (previewUrl) {
+            URL.revokeObjectURL(previewUrl);
+            previewUrl = null;
+        }
+    }
+
+    function clearSelectedFile() {
+        documentFile.value = "";
+        releasePreviewUrl();
+
+        previewArea.style.display = "none";
+        imagePreview.removeAttribute("src");
+        imagePreview.style.display = "none";
+        pdfPreview.style.display = "none";
+        selectedFileName.textContent = "";
+
+        ocrResult.style.display = "none";
+        ocrText.textContent = "";
+        detectedDatesPanel.style.display = "none";
+    }
+
+    documentFile.addEventListener("change", function () {
+        const file = this.files[0];
+        if (!file) return;
+
+        const validExtension = /\.(jpg|jpeg|png|pdf)$/i.test(file.name);
+        const validType = [
+            "image/jpeg",
+            "image/png",
+            "application/pdf"
+        ].includes(file.type);
+
+        if (!validExtension || !validType) {
+            alert("Please select a JPG, JPEG, PNG or PDF file.");
+            clearSelectedFile();
+            return;
+        }
+
+        if (file.size > 10 * 1024 * 1024) {
+            alert("The file must not exceed 10 MB.");
+            clearSelectedFile();
+            return;
+        }
+
+        displaySelectedFile(file);
+    });
+
+    function convertToISODate(dateText) {
+        let year, month, day;
+        let match = dateText.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+
+        if (match) {
+            year = Number(match[1]);
+            month = Number(match[2]);
+            day = Number(match[3]);
+        } else {
+            match = dateText.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+
+            if (!match) return null;
+
+            day = Number(match[1]);
+            month = Number(match[2]);
+            year = Number(match[3]);
+        }
+
+        const date = new Date(Date.UTC(year, month - 1, day));
+
+        if (
+            date.getUTCFullYear() !== year ||
+            date.getUTCMonth() !== month - 1 ||
+            date.getUTCDate() !== day
+        ) {
+            return null;
+        }
+
+        return String(year).padStart(4, "0") + "-" +
+            String(month).padStart(2, "0") + "-" +
+            String(day).padStart(2, "0");
+    }
+
+    extractTextButton.addEventListener("click", async function () {
+        const file = documentFile.files[0];
+
+        if (!file) {
+            alert("Please choose or capture a document image first.");
+            return;
+        }
+
+        if (!/\.(jpg|jpeg|png)$/i.test(file.name)) {
+            alert("OCR currently supports JPG, JPEG and PNG images only.");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("file", file);
+
+        extractTextButton.disabled = true;
+        extractTextButton.textContent = "Extracting...";
+        ocrResult.style.display = "block";
+        ocrText.textContent = "Extracting text. Please wait...";
+        detectedDatesPanel.style.display = "none";
+        detectedDateSelect.innerHTML = "";
+
+        try {
+            const response = await fetch("/documents/extract-text", {
+                method: "POST",
+                body: formData
+            });
+
+            const result = await response.json();
+
+            if (!response.ok || !result.success) {
+                throw new Error(result.error || "OCR extraction failed.");
+            }
+
+            ocrText.textContent = result.text || "No text detected.";
+            ocrResult.style.background = "#dcfce7";
+            ocrResult.style.color = "#166534";
+            ocrResult.style.borderColor = "#86efac";
+
+            let validDateCount = 0;
+
+            (result.detectedDates || []).forEach(function (dateText) {
+                const isoDate = convertToISODate(dateText);
+                if (!isoDate) return;
+
+                const option = document.createElement("option");
+                option.value = isoDate;
+                option.textContent = dateText;
+                detectedDateSelect.appendChild(option);
+                validDateCount++;
+            });
+
+            if (validDateCount === 0) {
+                const option = document.createElement("option");
+                option.value = "";
+                option.textContent = "No valid dates detected";
+                detectedDateSelect.appendChild(option);
+            }
+
+            detectedDatesPanel.style.display = "block";
+        } catch (error) {
+            ocrText.textContent = "OCR Error: " + error.message;
+            ocrResult.style.background = "#fee2e2";
+            ocrResult.style.color = "#991b1b";
+            ocrResult.style.borderColor = "#fecaca";
+        } finally {
+            extractTextButton.disabled = false;
+            extractTextButton.textContent = "Extract Text";
+        }
+    });
+
+    applyDetectedDateButton.addEventListener("click", function () {
+        const selectedDate = detectedDateSelect.value;
+
+        if (!selectedDate) {
+            alert("Please select a valid detected date.");
+            return;
+        }
+
+        expiryDateInput.value = selectedDate;
+        expiryDateInput.dispatchEvent(
+            new Event("change", { bubbles: true })
+        );
+
+        alert("Expiry date filled. Please verify it before uploading.");
+    });
+
+    documentForm.addEventListener("submit", function (event) {
+        if (!documentFile.files.length) {
+            event.preventDefault();
+            alert("Please choose or capture a document first.");
+            return;
+        }
+
+        if (documentFile.files[0].size > 10 * 1024 * 1024) {
+            event.preventDefault();
+            alert("The file must not exceed 10 MB.");
+        }
+    });
+
+    window.addEventListener("beforeunload", function () {
+        stopCamera();
+        releasePreviewUrl();
+    });
+</script>
+</body>
+</html>

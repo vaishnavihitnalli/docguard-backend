@@ -1,0 +1,134 @@
+
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCR Document Text Extraction</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 16px;
+            background: #f3f6fb;
+            color: #263247;
+        }
+
+        .container {
+            max-width: 760px;
+            margin: 30px auto;
+            padding: 28px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            color: #173b70;
+            margin-top: 0;
+        }
+
+        p {
+            line-height: 1.6;
+            color: #64748b;
+        }
+
+        label {
+            display: block;
+            margin: 20px 0 8px;
+            font-weight: bold;
+        }
+
+        input[type="file"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #d4dce8;
+            border-radius: 7px;
+            background: #fff;
+        }
+
+        button, .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 7px;
+            background: #2563eb;
+            color: white;
+            text-decoration: none;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .result {
+            margin-top: 25px;
+            padding: 18px;
+            background: #f8fafc;
+            border: 1px solid #dbe3ef;
+            border-radius: 8px;
+        }
+
+        .error {
+            margin-top: 20px;
+            padding: 14px;
+            color: #991b1b;
+            background: #fee2e2;
+            border-radius: 7px;
+        }
+
+        pre {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .back-link {
+            background: #475569;
+        }
+    </style>
+</head>
+
+<body>
+    <main class="container">
+        <h1>OCR Text Extraction</h1>
+
+        <p>
+            Upload a clear image of a document. The OCR service will
+            attempt to extract its printed English text.
+        </p>
+
+        <form th:action="@{/ocr-test}"
+              method="post"
+              enctype="multipart/form-data">
+
+            <label for="file">Choose a document image (PNG or JPG)</label>
+
+            <input type="file"
+                   id="file"
+                   name="file"
+                   accept=".png,.jpg,.jpeg,image/png,image/jpeg"
+                   required>
+
+            <button type="submit">Extract Text</button>
+        </form>
+
+        <div class="result" th:if="${extractedText != null}">
+            <h2>Extracted Text</h2>
+            <pre th:text="${extractedText}"></pre>
+        </div>
+
+        <div class="error" th:if="${error != null}">
+            <strong>OCR Error:</strong>
+            <span th:text="${error}"></span>
+        </div>
+
+        <a class="back-link" th:href="@{/}">Back to Dashboard</a>
+    </main>
+</body>
+</html>

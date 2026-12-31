@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<section name="Workbench">
+	<section name="MavenProjectWizardLocationPage">
+		<list key="location">
+			<item value="C:\Users\karol\OneDrive\Desktop\language,java\lib_03_mgmt"/>
+			<item value="C:\Users\karol\OneDrive\Desktop\language,java\HospitalManagementSystem"/>
+			<item value="C:\Users\karol\OneDrive\Desktop\language,java\hospital-management-mvc1"/>
+			<item value="C:\Users\karol\OneDrive\Desktop\language,java\hospital-management-mvc1\src\main\webapp\css"/>
+			<item value="C:\Users\karol\OneDrive\Desktop\language,java\lib_03_mgmt\src\main\java\com\library\controller\BookServlet.java"/>
+			<item value="C:\Users\karol\OneDrive\Desktop\language,java\lib_mgmt_project_29\src\main\java\com\library\dao\LibraryDAO.java"/>
+			<item value="C:\Users\karol\OneDrive\Desktop\language,java\Servers\apache-tomcat-9.0.100 at localhost-config"/>
+			<item value="C:\Users\karol\OneDrive\Desktop\language,java\SpringMVC_CRUD"/>
+			<item value="C:\Users\karol\OneDrive\Desktop\language,java\MVC_Spring_29"/>
+			<item value="C:\Users\karol\OneDrive\Desktop\language,java\Spring_MVC\src\main\webapp\WEB-INF\spring-servlet.xml"/>
+			<item value="C:\Users\karol\OneDrive\Desktop\language,java\Spring_MVC"/>
+			<item value="C:\Users\karol\OneDrive\Desktop\language,java\Demo_2005"/>
+		</list>
+		<list key="projectNameTemplate">
+			<item value="[artifactId]"/>
+			<item value="[artifactId]-TRUNK"/>
+			<item value="[artifactId]-[version]"/>
+			<item value="[groupId].[artifactId]"/>
+			<item value="[groupId].[artifactId]-[version]"/>
+			<item value="[name]"/>
+		</list>
+	</section>
+	<section name="MavenProjectWizardArchetypePage">
+		<item key="catalog" value="internal"/>
+		<list key="projectNameTemplate">
+			<item value="[artifactId]"/>
+			<item value="[artifactId]-TRUNK"/>
+			<item value="[artifactId]-[version]"/>
+			<item value="[groupId].[artifactId]"/>
+			<item value="[groupId].[artifactId]-[version]"/>
+			<item value="[name]"/>
+		</list>
+	</section>
+	<section name="Maven2ProjectWizardArchifactPage">
+		<list key="package">
+			<item value="com.docexp.Document_exp_project"/>
+			<item value="com.docexp"/>
+			<item value="com.docexp.Document_Expiry"/>
+		</list>
+		<list key="groupId">
+			<item value="com.docexp"/>
+		</list>
+		<list key="artifactId">
+			<item value="Document_exp_project"/>
+			<item value="Document_Expiry"/>
+		</list>
+		<list key="projectNameTemplate">
+			<item value="[artifactId]"/>
+			<item value="[artifactId]-TRUNK"/>
+			<item value="[artifactId]-[version]"/>
+			<item value="[groupId].[artifactId]"/>
+			<item value="[groupId].[artifactId]-[version]"/>
+			<item value="[name]"/>
+		</list>
+		<list key="version">
+			<item value="0.0.1-SNAPSHOT"/>
+		</list>
+	</section>
+	<section name="MavenProjectWizardArtifactPage">
+		<list key="groupId">
+		</list>
+		<list key="name">
+		</list>
+		<list key="artifactId">
+		</list>
+		<list key="projectNameTemplate">
+			<item value="[artifactId]"/>
+			<item value="[artifactId]-TRUNK"/>
+			<item value="[artifactId]-[version]"/>
+			<item value="[groupId].[artifactId]"/>
+			<item value="[groupId].[artifactId]-[version]"/>
+			<item value="[name]"/>
+		</list>
+		<list key="version">
+			<item value="0.0.1-SNAPSHOT"/>
+		</list>
+	</section>
+	<section name="org.eclipse.m2e.core.pom.overview">
+		<list key="ciManagementUrl">
+		</list>
+		<list key="ciManagementSystem">
+		</list>
+		<list key="issueManagementSystem">
+		</list>
+		<list key="issueManagementUrl">
+		</list>
+	</section>
+	<section name="org.eclipse.m2e.core.pom.dependencies">
+	</section>
+	<section name="MavenModuleWizardParentPage">
+		<list key="moduleName">
+		</list>
+		<list key="projectNameTemplate">
+			<item value="[artifactId]"/>
+			<item value="[artifactId]-TRUNK"/>
+			<item value="[artifactId]-[version]"/>
+			<item value="[groupId].[artifactId]"/>
+			<item value="[groupId].[artifactId]-[version]"/>
+			<item value="[name]"/>
+		</list>
+	</section>
+	<section name="wizardPage">
+		<list key="groupId">
+			<item value="LibraryManagementMVC_Clean"/>
+		</list>
+		<list key="name">
+		</list>
+		<list key="artifactId">
+			<item value="LibraryManagementMVC_Clean"/>
+		</list>
+		<list key="version">
+			<item value="0.0.1-SNAPSHOT"/>
+		</list>
+	</section>
+	<section name="org.eclipse.m2e.core.ui.internal.dialogs.MavenRepositorySearchDialog">
+		<item key="width" value="480"/>
+		<item key="height" value="496"/>
+		<item key="x" value="399"/>
+		<item key="y" value="6"/>
+	</section>
+	<section name="MavenProjectImportWizardPage">
+		<list key="rootDirectory">
+			<item value="C:\Users\karol\OneDrive\Desktop\language,java\Document_exp_project"/>
+			<item value="C:\Users\karol\Downloads\Document_Expiry\Document_Expiry"/>
+		</list>
+		<list key="projectNameTemplate">
+			<item value="[artifactId]"/>
+			<item value="[artifactId]-TRUNK"/>
+			<item value="[artifactId]-[version]"/>
+			<item value="[groupId].[artifactId]"/>
+			<item value="[groupId].[artifactId]-[version]"/>
+			<item value="[name]"/>
+		</list>
+	</section>
+</section>
